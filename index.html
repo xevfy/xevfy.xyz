@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>xevfy</title>
+<meta name="description" content="xevfy — все ссылки в одном месте.">
+<meta name="theme-color" content="#111318">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%23a8c7fa'/%3E%3Ctext x='32' y='44' font-family='system-ui,sans-serif' font-size='34' font-weight='700' fill='%23062e6f' text-anchor='middle'%3Ex%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,300..800&display=swap" rel="stylesheet">
+<style>
+  /* ============ Токены Material 3 (тёмная тема) ============ */
+  :root {
+    --font: "Roboto Flex", Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    --primary: #a8c7fa;
+    --on-primary: #062e6f;
+    --primary-container: #0842a0;
+    --on-primary-container: #d3e3fd;
+    --secondary: #bec6dc;
+    --on-secondary: #283141;
+    --secondary-container: #3e4759;
+    --on-secondary-container: #dae2f9;
+
+    --surface: #111318;
+    --surface-container-lowest: #0c0e13;
+    --surface-container-low: #191c20;
+    --surface-container: #1d2024;
+    --surface-container-high: #282a2f;
+    --surface-container-highest: #33353a;
+    --on-surface: #e2e2e9;
+    --on-surface-variant: #c3c7cf;
+    --outline: #8d9199;
+    --outline-variant: #43474e;
+    --inverse-surface: #e2e2e9;
+    --inverse-on-surface: #2f3033;
+
+    --shadow-1: 0 1px 2px rgba(0,0,0,.6), 0 1px 3px 1px rgba(0,0,0,.4);
+
+    --ease: cubic-bezier(.2, 0, 0, 1);
+
+    --status-h: 44px;
+    --bar-h: 64px;
+
+    color-scheme: dark;
+  }
+
+  /* ============ База ============ */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    font-family: var(--font);
+    font-optical-sizing: auto;
+    background: var(--surface);
+    color: var(--on-surface);
+    font-size: 16px;
+    line-height: 1.45;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  img, svg { display: block; }
+  [hidden] { display: none !important; }
+  ::selection { background: var(--primary); color: var(--on-primary); }
+  :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+  .skip {
+    position: fixed; top: 8px; left: 8px; z-index: 100;
+    transform: translateY(-160%); background: var(--primary); color: var(--on-primary);
+    padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 500;
+    transition: transform .2s var(--ease);
+  }
+  .skip:focus { transform: none; }
+
+  /* ============ Фон-свечение ============ */
+  .ambient {
+    position: fixed; inset: 0; z-index: 0;
+    overflow: hidden; pointer-events: none;
+  }
+  .ambient__layer {
+    position: absolute; inset: 0;
+    will-change: transform;
+  }
+  .ambient__layer--a {
+    transform: translate3d(var(--mx, 0px), var(--my, 0px), 0);
+  }
+  .ambient__layer--b {
+    transform: translate3d(calc(var(--mx, 0px) * -.55), calc(var(--my, 0px) * -.55), 0);
+  }
+  .ambient__blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(72px);
+    will-change: transform;
+  }
+  .ambient__blob--a {
+    width: 110vmax; height: 110vmax;
+    top: -64vmax; left: -52vmax;
+    background: radial-gradient(circle, rgba(168,199,250,.30) 0%, rgba(168,199,250,0) 68%);
+    animation: drift-a 28s ease-in-out infinite alternate;
+  }
+  .ambient__blob--b {
+    width: 100vmax; height: 100vmax;
+    top: -56vmax; right: -56vmax;
+    background: radial-gradient(circle, rgba(8,66,160,.55) 0%, rgba(8,66,160,0) 70%);
+    animation: drift-b 34s ease-in-out infinite alternate;
+  }
+  @keyframes drift-a {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to   { transform: translate3d(6vmax, 4vmax, 0) scale(1.08); }
+  }
+  @keyframes drift-b {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to   { transform: translate3d(-5vmax, 3vmax, 0) scale(1.06); }
+  }
+
+  /* ============ Splash (Android 12) ============ */
+  .splash {
+    position: fixed; inset: 0; z-index: 100;
+    display: grid; place-items: center;
+    background: radial-gradient(120% 90% at 50% 16%, #1c2a44 0%, var(--surface) 62%);
+    animation: splash-away .5s var(--ease) .8s forwards;
+  }
+  .splash__badge {
+    position: relative;
+    width: 96px; height: 96px;
+    animation: splash-pop .6s var(--ease) both;
+  }
+  .splash__ring {
+    position: absolute;
+    top: -10px; left: -10px;
+    width: calc(100% + 20px);
+    height: calc(100% + 20px);
+    overflow: visible;
+    pointer-events: none;
+  }
+  .splash__avatar {
+    position: absolute; inset: 0;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: linear-gradient(150deg, #b9d3fb, #7ba6f0);
+    color: var(--on-primary);
+    font-size: 42px; font-weight: 500;
+    overflow: hidden;
+    box-shadow:
+      0 0 72px rgba(168,199,250,.18),
+      0 14px 44px rgba(0,0,0,.55),
+      0 0 0 1px rgba(226,226,233,.07);
+  }
+  .splash__avatar img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+  @keyframes splash-pop {
+    from { opacity: 0; transform: scale(.72); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes splash-away {
+    to { opacity: 0; visibility: hidden; }
+  }
+
+  /* ============ Статус-бар и верхняя панель ============ */
+  .header { position: fixed; inset: 0 0 auto 0; z-index: 30; }
+  .status-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    height: var(--status-h);
+    padding: 0 22px 0 26px;
+    width: 100%;
+    font-size: 14px; font-weight: 600;
+    letter-spacing: .01em;
+  }
+  .status-bar__time { font-variant-numeric: tabular-nums; }
+  .status-bar__icons { display: flex; align-items: center; gap: 6px; }
+  .status-bar__icons svg { width: 17px; height: 17px; }
+  .status-bar__battery { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; }
+  .status-bar__battery svg { width: 22px; height: 13px; }
+  .status-bar__icons .status-bar__charge {
+    width: 11px; height: 11px;
+    margin-right: -1px;
+    color: var(--primary);
+  }
+
+  .app-bar {
+    display: flex; align-items: center;
+    height: var(--bar-h);
+    padding: 0 20px;
+    width: 100%;
+  }
+  .app-bar__title {
+    font-size: 22px; font-weight: 500;
+    opacity: 0; transform: translateY(6px);
+    transition: opacity .2s var(--ease), transform .25s var(--ease);
+  }
+  .header.is-scrolled {
+    background: color-mix(in srgb, var(--surface) 86%, transparent);
+    box-shadow: 0 1px 0 var(--outline-variant);
+    -webkit-backdrop-filter: blur(18px) saturate(1.3);
+    backdrop-filter: blur(18px) saturate(1.3);
+  }
+  .header.is-scrolled .app-bar__title { opacity: 1; transform: none; }
+
+  /* ============ Контент ============ */
+  .page {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column; justify-content: center;
+    min-height: 100dvh;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: calc(var(--status-h) + var(--bar-h) + 8px) 16px calc(var(--status-h) + var(--bar-h) + 56px + env(safe-area-inset-bottom));
+  }
+
+  .hero { padding: 8px 8px 0; }
+  .hero__title {
+    margin: 0;
+    font-size: clamp(40px, 11vw, 56px);
+    line-height: 1.05;
+    font-weight: 500;
+    letter-spacing: -.02em;
+  }
+
+  .account {
+    display: flex; align-items: center; gap: 16px;
+    margin-top: 20px;
+    padding: 16px;
+    border-radius: 28px;
+    background:
+      linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,0) 42%),
+      linear-gradient(135deg, #465064 0%, #323a4a 100%);
+    border: 1px solid rgba(226,226,233,.08);
+    color: var(--on-secondary-container);
+    position: relative; overflow: hidden;
+    transition: filter .2s var(--ease), transform .16s var(--ease), box-shadow .2s var(--ease);
+  }
+  .account:hover { filter: brightness(1.06); box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  .account:active { transform: scale(.99); }
+  .account__avatar {
+    width: 56px; height: 56px; flex: none;
+    border-radius: 50%;
+    background: linear-gradient(140deg, #b9d3fb, #7ba6f0);
+    color: var(--on-primary);
+    display: grid; place-items: center;
+    font-size: 26px; font-weight: 500;
+    position: relative;
+  }
+  .account__ring {
+    position: absolute;
+    top: -7px; left: -7px;
+    width: calc(100% + 14px);
+    height: calc(100% + 14px);
+    overflow: visible;
+    pointer-events: none;
+  }
+  .account__ring .track,
+  .splash__ring .track {
+    fill: none;
+    stroke: rgba(168,199,250,.14);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  .account__ring .wavy,
+  .splash__ring .wavy {
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 58 42;
+    animation: snake 3.6s linear infinite;
+  }
+  @keyframes snake {
+    from { stroke-dashoffset: 100; }
+    to   { stroke-dashoffset: 0; }
+  }
+  .account__avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .account__text { flex: 1; min-width: 0; }
+  .account__name { font-size: 18px; font-weight: 500; }
+  .account__handle { font-size: 13px; opacity: .8; margin-top: 1px; }
+  .account__go { flex: none; opacity: .7; transition: transform .2s var(--ease); }
+  .account:hover .account__go { transform: translateX(2px); }
+  .account__go svg { width: 22px; height: 22px; }
+
+  .actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 44px; padding: 0 16px;
+    border-radius: 999px;
+    font-size: 14px; font-weight: 500; letter-spacing: .01em;
+    position: relative; overflow: hidden;
+    transition:
+      border-radius .42s cubic-bezier(.34, 1.4, .64, 1),
+      box-shadow .2s var(--ease),
+      transform .16s var(--ease),
+      filter .2s var(--ease);
+  }
+  .btn:active {
+    transform: scale(.97);
+    border-radius: 16px;
+    transition:
+      border-radius .16s var(--ease),
+      box-shadow .2s var(--ease),
+      transform .12s var(--ease),
+      filter .2s var(--ease);
+  }
+  .btn svg { width: 18px; height: 18px; }
+  .btn svg.btn__brand { width: 21px; height: 21px; }
+  .btn--filled { background: var(--primary); color: var(--on-primary); }
+  .btn--filled:hover { box-shadow: var(--shadow-1); }
+  .btn--tonal { background: var(--secondary-container); color: var(--on-secondary-container); }
+  .btn--tonal:hover { box-shadow: var(--shadow-1); }
+
+  .footer {
+    position: fixed; left: 0; right: 0;
+    bottom: calc(34px + env(safe-area-inset-bottom));
+    margin: 0;
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: .01em;
+    color: var(--on-surface-variant);
+    opacity: .7;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  /* ============ Появление и жест-бар ============ */
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: none; }
+  }
+  .hero__title, .account, .actions, .footer {
+    animation: rise .55s var(--ease) backwards;
+  }
+  .hero__title { animation-delay: .55s; }
+  .account { animation-delay: .62s; }
+  .actions { animation-delay: .69s; }
+  .footer { animation-delay: .76s; }
+
+  .gesture-bar {
+    position: fixed; left: 50%; z-index: 40;
+    bottom: calc(9px + env(safe-area-inset-bottom));
+    width: 108px; height: 4px;
+    border-radius: 999px;
+    background: var(--on-surface);
+    opacity: .26;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  /* ============ Зерно ============ */
+  .grain {
+    position: fixed; inset: 0; z-index: 50;
+    pointer-events: none;
+    opacity: .07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+  }
+
+  /* ============ Ripple ============ */
+  .ripple { position: relative; overflow: hidden; }
+  .ripple-ink {
+    position: absolute; border-radius: 50%; pointer-events: none;
+    background: currentColor; opacity: .16;
+    transform: scale(0);
+    animation: ripple .5s var(--ease) forwards;
+  }
+  @keyframes ripple { to { transform: scale(1); opacity: 0; } }
+
+  /* ============ Адаптив ============ */
+  @media (max-width: 480px) {
+    .page { padding-left: 12px; padding-right: 12px; }
+    .hero { padding-left: 6px; padding-right: 6px; }
+    .status-bar { padding: 0 18px 0 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      transition-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="splash" id="splash" aria-hidden="true">
+  <div class="splash__badge">
+    <svg class="splash__ring" viewBox="0 0 72 72" aria-hidden="true">
+      <circle class="track" cx="36" cy="36" r="31"/>
+      <path class="wavy" d="M65.00 36.00C65.00 36.51 65.02 37.01 65.06 37.52C65.09 38.03 65.15 38.55 65.22 39.07C65.29 39.60 65.37 40.12 65.46 40.67C65.54 41.21 65.64 41.76 65.72 42.32C65.80 42.88 65.88 43.45 65.94 44.02C66.00 44.60 66.05 45.19 66.07 45.77C66.09 46.36 66.08 46.95 66.04 47.53C65.99 48.11 65.92 48.70 65.80 49.27C65.68 49.83 65.52 50.40 65.32 50.94C65.11 51.48 64.87 52.00 64.58 52.50C64.29 53.00 63.96 53.47 63.59 53.92C63.23 54.37 62.82 54.78 62.39 55.17C61.96 55.56 61.49 55.92 61.01 56.25C60.52 56.58 60.01 56.88 59.50 57.16C58.98 57.44 58.45 57.68 57.92 57.92C57.39 58.16 56.85 58.37 56.33 58.58C55.80 58.79 55.28 58.98 54.77 59.18C54.26 59.38 53.76 59.57 53.27 59.77C52.78 59.97 52.31 60.18 51.85 60.40C51.39 60.63 50.94 60.86 50.50 61.11C50.06 61.37 49.64 61.64 49.21 61.93C48.79 62.21 48.37 62.52 47.95 62.84C47.53 63.16 47.12 63.50 46.69 63.84C46.26 64.19 45.83 64.54 45.39 64.89C44.94 65.24 44.49 65.61 44.02 65.94C43.55 66.28 43.07 66.62 42.57 66.93C42.08 67.23 41.56 67.53 41.03 67.78C40.51 68.03 39.96 68.26 39.41 68.44C38.86 68.62 38.29 68.76 37.72 68.86C37.15 68.95 36.57 69.00 36.00 69.00C35.43 69.00 34.85 68.95 34.28 68.86C33.71 68.76 33.14 68.62 32.59 68.44C32.04 68.26 31.49 68.03 30.97 67.78C30.44 67.53 29.92 67.23 29.43 66.93C28.93 66.62 28.45 66.28 27.98 65.94C27.51 65.61 27.06 65.24 26.61 64.89C26.17 64.54 25.74 64.19 25.31 63.84C24.88 63.50 24.47 63.16 24.05 62.84C23.63 62.52 23.21 62.21 22.79 61.93C22.36 61.64 21.94 61.37 21.50 61.11C21.06 60.86 20.61 60.63 20.15 60.40C19.69 60.18 19.22 59.97 18.73 59.77C18.24 59.57 17.74 59.38 17.23 59.18C16.72 58.98 16.20 58.79 15.67 58.58C15.15 58.37 14.61 58.16 14.08 57.92C13.55 57.68 13.02 57.44 12.50 57.16C11.99 56.88 11.48 56.58 10.99 56.25C10.51 55.92 10.04 55.56 9.61 55.17C9.18 54.78 8.77 54.37 8.41 53.92C8.04 53.47 7.71 53.00 7.42 52.50C7.13 52.00 6.89 51.48 6.68 50.94C6.48 50.40 6.32 49.83 6.20 49.27C6.08 48.70 6.01 48.11 5.96 47.53C5.92 46.95 5.91 46.36 5.93 45.77C5.95 45.19 6.00 44.60 6.06 44.02C6.12 43.45 6.20 42.88 6.28 42.32C6.36 41.76 6.46 41.21 6.54 40.67C6.63 40.12 6.71 39.60 6.78 39.07C6.85 38.55 6.91 38.03 6.94 37.52C6.98 37.01 7.00 36.51 7.00 36.00C7.00 35.49 6.98 34.99 6.94 34.48C6.91 33.97 6.85 33.45 6.78 32.93C6.71 32.40 6.63 31.88 6.54 31.33C6.46 30.79 6.36 30.24 6.28 29.68C6.20 29.12 6.12 28.55 6.06 27.98C6.00 27.40 5.95 26.81 5.93 26.23C5.91 25.64 5.92 25.05 5.96 24.47C6.01 23.89 6.08 23.30 6.20 22.73C6.32 22.17 6.48 21.60 6.68 21.06C6.89 20.52 7.13 20.00 7.42 19.50C7.71 19.00 8.04 18.53 8.41 18.08C8.77 17.63 9.18 17.22 9.61 16.83C10.04 16.44 10.51 16.08 10.99 15.75C11.48 15.42 11.99 15.12 12.50 14.84C13.02 14.56 13.55 14.32 14.08 14.08C14.61 13.84 15.15 13.63 15.67 13.42C16.20 13.21 16.72 13.02 17.23 12.82C17.74 12.62 18.24 12.43 18.73 12.23C19.22 12.03 19.69 11.82 20.15 11.60C20.61 11.37 21.06 11.14 21.50 10.89C21.94 10.63 22.36 10.36 22.79 10.07C23.21 9.79 23.63 9.48 24.05 9.16C24.47 8.84 24.88 8.50 25.31 8.16C25.74 7.81 26.17 7.46 26.61 7.11C27.06 6.76 27.51 6.39 27.98 6.06C28.45 5.72 28.93 5.38 29.43 5.07C29.92 4.77 30.44 4.47 30.97 4.22C31.49 3.97 32.04 3.74 32.59 3.56C33.14 3.38 33.71 3.24 34.28 3.14C34.85 3.05 35.43 3.00 36.00 3.00C36.57 3.00 37.15 3.05 37.72 3.14C38.29 3.24 38.86 3.38 39.41 3.56C39.96 3.74 40.51 3.97 41.03 4.22C41.56 4.47 42.08 4.77 42.57 5.07C43.07 5.38 43.55 5.72 44.02 6.06C44.49 6.39 44.94 6.76 45.39 7.11C45.83 7.46 46.26 7.81 46.69 8.16C47.12 8.50 47.53 8.84 47.95 9.16C48.37 9.48 48.79 9.79 49.21 10.07C49.64 10.36 50.06 10.63 50.50 10.89C50.94 11.14 51.39 11.37 51.85 11.60C52.31 11.82 52.78 12.03 53.27 12.23C53.76 12.43 54.26 12.62 54.77 12.82C55.28 13.02 55.80 13.21 56.33 13.42C56.85 13.63 57.39 13.84 57.92 14.08C58.45 14.32 58.98 14.56 59.50 14.84C60.01 15.12 60.52 15.42 61.01 15.75C61.49 16.08 61.96 16.44 62.39 16.83C62.82 17.22 63.23 17.63 63.59 18.08C63.96 18.53 64.29 19.00 64.58 19.50C64.87 20.00 65.11 20.52 65.32 21.06C65.52 21.60 65.68 22.17 65.80 22.73C65.92 23.30 65.99 23.89 66.04 24.47C66.08 25.05 66.09 25.64 66.07 26.23C66.05 26.81 66.00 27.40 65.94 27.98C65.88 28.55 65.80 29.12 65.72 29.68C65.64 30.24 65.54 30.79 65.46 31.33C65.37 31.88 65.29 32.40 65.22 32.93C65.15 33.45 65.09 33.97 65.06 34.48C65.02 34.99 65.00 35.49 65.00 36.00Z" pathLength="100"/>
+    </svg>
+    <span class="splash__avatar">
+      <span aria-hidden="true">x</span>
+      <img src="avatar.jpg" alt="" width="184" height="184" decoding="async" onerror="this.remove()">
+    </span>
+  </div>
+</div>
+
+<div class="ambient" aria-hidden="true">
+  <div class="ambient__layer ambient__layer--a"><span class="ambient__blob ambient__blob--a"></span></div>
+  <div class="ambient__layer ambient__layer--b"><span class="ambient__blob ambient__blob--b"></span></div>
+</div>
+
+<a class="skip" href="#main">Перейти к содержимому</a>
+
+<header class="header" id="header">
+  <div class="status-bar" aria-hidden="true">
+    <span class="status-bar__time" id="clock">12:34</span>
+    <span class="status-bar__icons">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 19.2a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8Zm0-6.2c1.7 0 3.3.6 4.5 1.7l1.6-1.7A9.2 9.2 0 0 0 12 10.4a9.2 9.2 0 0 0-6.1 2.6l1.6 1.7A6.7 6.7 0 0 1 12 13Zm0-5.2c2.9 0 5.6 1.1 7.6 2.9l1.6-1.7A13.7 13.7 0 0 0 12 5.2 13.7 13.7 0 0 0 2.8 9l1.6 1.7A11.4 11.4 0 0 1 12 7.8Z"/></svg>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 20h3v-4H2v4Zm5 0h3v-7H7v7Zm5 0h3V9h-3v11Zm5 0h3V4h-3v16Z"/></svg>
+      <span class="status-bar__battery" id="battery">
+        <svg class="status-bar__charge" id="batteryCharge" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></svg>
+        <span id="batteryLevel">82</span>
+        <svg viewBox="0 0 24 14" aria-hidden="true">
+          <rect x="0.8" y="0.8" width="19" height="12.4" rx="3.6" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".5"/>
+          <rect id="batteryFill" x="2.8" y="2.8" width="13" height="8.4" rx="2.2" fill="currentColor"/>
+          <path d="M22 4.6v4.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+        </svg>
+      </span>
+    </span>
+  </div>
+
+  <div class="app-bar">
+    <span class="app-bar__title" aria-hidden="true">xevfy</span>
+  </div>
+</header>
+
+<main class="page" id="main">
+  <section class="hero" aria-labelledby="name">
+    <h1 class="hero__title" id="name">xevfy</h1>
+
+    <a class="account ripple" href="https://t.me/xevfy_sh" target="_blank" rel="noopener">
+      <span class="account__avatar">
+        <svg class="account__ring" viewBox="0 0 72 72" aria-hidden="true">
+          <circle class="track" cx="36" cy="36" r="31"/>
+          <path class="wavy" d="M65.00 36.00C65.00 36.51 65.02 37.01 65.06 37.52C65.09 38.03 65.15 38.55 65.22 39.07C65.29 39.60 65.37 40.12 65.46 40.67C65.54 41.21 65.64 41.76 65.72 42.32C65.80 42.88 65.88 43.45 65.94 44.02C66.00 44.60 66.05 45.19 66.07 45.77C66.09 46.36 66.08 46.95 66.04 47.53C65.99 48.11 65.92 48.70 65.80 49.27C65.68 49.83 65.52 50.40 65.32 50.94C65.11 51.48 64.87 52.00 64.58 52.50C64.29 53.00 63.96 53.47 63.59 53.92C63.23 54.37 62.82 54.78 62.39 55.17C61.96 55.56 61.49 55.92 61.01 56.25C60.52 56.58 60.01 56.88 59.50 57.16C58.98 57.44 58.45 57.68 57.92 57.92C57.39 58.16 56.85 58.37 56.33 58.58C55.80 58.79 55.28 58.98 54.77 59.18C54.26 59.38 53.76 59.57 53.27 59.77C52.78 59.97 52.31 60.18 51.85 60.40C51.39 60.63 50.94 60.86 50.50 61.11C50.06 61.37 49.64 61.64 49.21 61.93C48.79 62.21 48.37 62.52 47.95 62.84C47.53 63.16 47.12 63.50 46.69 63.84C46.26 64.19 45.83 64.54 45.39 64.89C44.94 65.24 44.49 65.61 44.02 65.94C43.55 66.28 43.07 66.62 42.57 66.93C42.08 67.23 41.56 67.53 41.03 67.78C40.51 68.03 39.96 68.26 39.41 68.44C38.86 68.62 38.29 68.76 37.72 68.86C37.15 68.95 36.57 69.00 36.00 69.00C35.43 69.00 34.85 68.95 34.28 68.86C33.71 68.76 33.14 68.62 32.59 68.44C32.04 68.26 31.49 68.03 30.97 67.78C30.44 67.53 29.92 67.23 29.43 66.93C28.93 66.62 28.45 66.28 27.98 65.94C27.51 65.61 27.06 65.24 26.61 64.89C26.17 64.54 25.74 64.19 25.31 63.84C24.88 63.50 24.47 63.16 24.05 62.84C23.63 62.52 23.21 62.21 22.79 61.93C22.36 61.64 21.94 61.37 21.50 61.11C21.06 60.86 20.61 60.63 20.15 60.40C19.69 60.18 19.22 59.97 18.73 59.77C18.24 59.57 17.74 59.38 17.23 59.18C16.72 58.98 16.20 58.79 15.67 58.58C15.15 58.37 14.61 58.16 14.08 57.92C13.55 57.68 13.02 57.44 12.50 57.16C11.99 56.88 11.48 56.58 10.99 56.25C10.51 55.92 10.04 55.56 9.61 55.17C9.18 54.78 8.77 54.37 8.41 53.92C8.04 53.47 7.71 53.00 7.42 52.50C7.13 52.00 6.89 51.48 6.68 50.94C6.48 50.40 6.32 49.83 6.20 49.27C6.08 48.70 6.01 48.11 5.96 47.53C5.92 46.95 5.91 46.36 5.93 45.77C5.95 45.19 6.00 44.60 6.06 44.02C6.12 43.45 6.20 42.88 6.28 42.32C6.36 41.76 6.46 41.21 6.54 40.67C6.63 40.12 6.71 39.60 6.78 39.07C6.85 38.55 6.91 38.03 6.94 37.52C6.98 37.01 7.00 36.51 7.00 36.00C7.00 35.49 6.98 34.99 6.94 34.48C6.91 33.97 6.85 33.45 6.78 32.93C6.71 32.40 6.63 31.88 6.54 31.33C6.46 30.79 6.36 30.24 6.28 29.68C6.20 29.12 6.12 28.55 6.06 27.98C6.00 27.40 5.95 26.81 5.93 26.23C5.91 25.64 5.92 25.05 5.96 24.47C6.01 23.89 6.08 23.30 6.20 22.73C6.32 22.17 6.48 21.60 6.68 21.06C6.89 20.52 7.13 20.00 7.42 19.50C7.71 19.00 8.04 18.53 8.41 18.08C8.77 17.63 9.18 17.22 9.61 16.83C10.04 16.44 10.51 16.08 10.99 15.75C11.48 15.42 11.99 15.12 12.50 14.84C13.02 14.56 13.55 14.32 14.08 14.08C14.61 13.84 15.15 13.63 15.67 13.42C16.20 13.21 16.72 13.02 17.23 12.82C17.74 12.62 18.24 12.43 18.73 12.23C19.22 12.03 19.69 11.82 20.15 11.60C20.61 11.37 21.06 11.14 21.50 10.89C21.94 10.63 22.36 10.36 22.79 10.07C23.21 9.79 23.63 9.48 24.05 9.16C24.47 8.84 24.88 8.50 25.31 8.16C25.74 7.81 26.17 7.46 26.61 7.11C27.06 6.76 27.51 6.39 27.98 6.06C28.45 5.72 28.93 5.38 29.43 5.07C29.92 4.77 30.44 4.47 30.97 4.22C31.49 3.97 32.04 3.74 32.59 3.56C33.14 3.38 33.71 3.24 34.28 3.14C34.85 3.05 35.43 3.00 36.00 3.00C36.57 3.00 37.15 3.05 37.72 3.14C38.29 3.24 38.86 3.38 39.41 3.56C39.96 3.74 40.51 3.97 41.03 4.22C41.56 4.47 42.08 4.77 42.57 5.07C43.07 5.38 43.55 5.72 44.02 6.06C44.49 6.39 44.94 6.76 45.39 7.11C45.83 7.46 46.26 7.81 46.69 8.16C47.12 8.50 47.53 8.84 47.95 9.16C48.37 9.48 48.79 9.79 49.21 10.07C49.64 10.36 50.06 10.63 50.50 10.89C50.94 11.14 51.39 11.37 51.85 11.60C52.31 11.82 52.78 12.03 53.27 12.23C53.76 12.43 54.26 12.62 54.77 12.82C55.28 13.02 55.80 13.21 56.33 13.42C56.85 13.63 57.39 13.84 57.92 14.08C58.45 14.32 58.98 14.56 59.50 14.84C60.01 15.12 60.52 15.42 61.01 15.75C61.49 16.08 61.96 16.44 62.39 16.83C62.82 17.22 63.23 17.63 63.59 18.08C63.96 18.53 64.29 19.00 64.58 19.50C64.87 20.00 65.11 20.52 65.32 21.06C65.52 21.60 65.68 22.17 65.80 22.73C65.92 23.30 65.99 23.89 66.04 24.47C66.08 25.05 66.09 25.64 66.07 26.23C66.05 26.81 66.00 27.40 65.94 27.98C65.88 28.55 65.80 29.12 65.72 29.68C65.64 30.24 65.54 30.79 65.46 31.33C65.37 31.88 65.29 32.40 65.22 32.93C65.15 33.45 65.09 33.97 65.06 34.48C65.02 34.99 65.00 35.49 65.00 36.00Z" pathLength="100"/>
+        </svg>
+        <span aria-hidden="true">x</span>
+        <img src="avatar.jpg" alt="" width="112" height="112" decoding="async" id="avatarImg" hidden>
+      </span>
+      <span class="account__text">
+        <span class="account__name">xevfy</span>
+        <span class="account__handle">@xevfy_sh</span>
+      </span>
+      <span class="account__go" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </span>
+    </a>
+
+    <div class="actions">
+      <a class="btn btn--filled ripple" href="https://t.me/xevfy_sh" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+        Написать
+      </a>
+      <a class="btn btn--tonal ripple" href="https://github.com/xevfy" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.87-.01-1.71-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.6.69.49A10.25 10.25 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
+        GitHub
+      </a>
+      <a class="btn btn--tonal ripple" href="https://lolz.live/scope" target="_blank" rel="noopener">
+        <svg class="btn__brand" viewBox="168 194 524 476" aria-hidden="true" fill="#3ED694"><path fill-rule="evenodd" clip-rule="evenodd" d="M305.078 604.601C352.046 642.756 406.304 664.501 464.17 664.501C550.221 664.501 628.336 616.272 686.305 537.717C661.829 504.56 633.773 476.786 603.011 455.789L553.621 480.445C564.236 496.96 570.419 516.617 570.419 537.717C570.419 596.331 522.859 643.839 464.17 643.839C418.568 643.839 379.69 615.138 364.618 574.843L305.078 604.575V604.601ZM427.611 543.411C428.795 551.115 432.403 558.278 437.994 563.868C444.924 570.799 454.353 574.689 464.17 574.663C484.6 574.663 501.167 558.122 501.167 537.717C501.167 527.695 497.173 518.601 490.681 511.928L427.636 543.411H427.611Z"/><path d="M318.533 536.892L678.531 363.836L599.41 199.257L558.548 344.694L509.443 242.515L468.556 387.951L419.45 285.772L378.563 431.209L329.457 329.029L288.57 474.466L239.465 372.287L173.535 606.608L263.528 563.351L318.533 536.917V536.892Z"/></svg>
+        lolz
+      </a>
+    </div>
+  </section>
+
+  <footer class="footer">© <span id="year">2026</span> xevfy</footer>
+</main>
+
+<div class="gesture-bar" aria-hidden="true"></div>
+
+<div class="grain" aria-hidden="true"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var clockEl = $('clock');
+  var header = $('header');
+
+  /* ---------- Часы ---------- */
+  function pad(n) { return n < 10 ? '0' + n : String(n); }
+  function updateClock() {
+    var now = new Date();
+    clockEl.textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
+  }
+  updateClock();
+  setInterval(updateClock, 20000);
+
+  /* ---------- Ripple ---------- */
+  document.addEventListener('pointerdown', function (e) {
+    var host = e.target.closest('.ripple');
+    if (!host) return;
+    if (navigator.vibrate) {
+      try { navigator.vibrate(7); } catch (err) {}
+    }
+    var rect = host.getBoundingClientRect();
+    var size = Math.max(rect.width, rect.height) * 2.1;
+    var ink = document.createElement('span');
+    ink.className = 'ripple-ink';
+    ink.style.width = ink.style.height = size + 'px';
+    ink.style.left = (e.clientX - rect.left - size / 2) + 'px';
+    ink.style.top = (e.clientY - rect.top - size / 2) + 'px';
+    host.appendChild(ink);
+    ink.addEventListener('animationend', function () { ink.remove(); });
+  }, { passive: true });
+
+  /* ---------- Панель при скролле ---------- */
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      header.classList.toggle('is-scrolled', window.scrollY > 12);
+      ticking = false;
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- Аватар ---------- */
+  var avatarImg = $('avatarImg');
+  avatarImg.addEventListener('load', function () { avatarImg.hidden = false; });
+  avatarImg.addEventListener('error', function () { avatarImg.remove(); });
+
+  /* ---------- Splash ---------- */
+  var splash = $('splash');
+  function removeSplash() {
+    if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+    splash = null;
+  }
+  if (splash) {
+    splash.addEventListener('animationend', function (e) {
+      if (e.animationName === 'splash-away') removeSplash();
+    });
+    setTimeout(removeSplash, 2200);
+  }
+
+  /* ---------- Параллакс фона ---------- */
+  var ambient = document.querySelector('.ambient');
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (ambient && !reduceMotion) {
+    var mx = 0, my = 0, cx = 0, cy = 0, raf = 0;
+    var MAX = 12;
+    var tick = function () {
+      cx += (mx - cx) * .09;
+      cy += (my - cy) * .09;
+      ambient.style.setProperty('--mx', cx.toFixed(2) + 'px');
+      ambient.style.setProperty('--my', cy.toFixed(2) + 'px');
+      if (Math.abs(mx - cx) > .05 || Math.abs(my - cy) > .05) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        raf = 0;
+      }
+    };
+    var kick = function () { if (!raf) raf = requestAnimationFrame(tick); };
+    window.addEventListener('pointermove', function (e) {
+      mx = (e.clientX / window.innerWidth - .5) * 2 * MAX;
+      my = (e.clientY / window.innerHeight - .5) * 2 * MAX * .7;
+      kick();
+    }, { passive: true });
+    window.addEventListener('deviceorientation', function (e) {
+      if (e.gamma == null || e.beta == null) return;
+      mx = Math.max(-1, Math.min(1, e.gamma / 28)) * MAX;
+      my = Math.max(-1, Math.min(1, (e.beta - 45) / 28)) * MAX * .7;
+      kick();
+    }, { passive: true });
+  }
+
+  /* ---------- Батарея ---------- */
+  var batteryEl = $('battery');
+  var batteryLevelEl = $('batteryLevel');
+  var batteryFill = $('batteryFill');
+  var batteryCharge = $('batteryCharge');
+  if (navigator.getBattery) {
+    navigator.getBattery().then(function (b) {
+      var renderBattery = function () {
+        var pct = Math.round(b.level * 100);
+        batteryLevelEl.textContent = pct;
+        batteryFill.setAttribute('width', Math.max(1.2, 15 * pct / 100).toFixed(2));
+        batteryCharge.toggleAttribute('hidden', !b.charging);
+        batteryEl.classList.toggle('is-charging', !!b.charging);
+      };
+      renderBattery();
+      b.addEventListener('levelchange', renderBattery);
+      b.addEventListener('chargingchange', renderBattery);
+    }).catch(function () {});
+  }
+
+  /* ---------- Мелочи ---------- */
+  $('year').textContent = new Date().getFullYear();
+})();
+</script>
+</body>
+</html>
