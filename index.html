@@ -524,8 +524,15 @@
 
   /* ---------- Аватар ---------- */
   var avatarImg = $('avatarImg');
-  avatarImg.addEventListener('load', function () { avatarImg.hidden = false; });
-  avatarImg.addEventListener('error', function () { avatarImg.remove(); });
+  if (avatarImg) {
+    avatarImg.addEventListener('load', function () { avatarImg.hidden = false; });
+    avatarImg.addEventListener('error', function () { avatarImg.remove(); });
+    /* Картинка могла загрузиться из кэша ещё до подписки на load */
+    if (avatarImg.complete) {
+      if (avatarImg.naturalWidth) avatarImg.hidden = false;
+      else avatarImg.remove();
+    }
+  }
 
   /* ---------- Splash ---------- */
   var splash = $('splash');
